@@ -1,4 +1,4 @@
-#pragma once
+s#pragma once
 
 #include "Copter.h"
 #include <AP_Math/chirp.h>
@@ -96,11 +96,12 @@ public:
         SMART_RTL =    21,  // SMART_RTL returns to home by retracing its steps
         FLOWHOLD  =    22,  // FLOWHOLD holds position with optical flow without rangefinder
         FOLLOW    =    23,  // follow attempts to follow another vehicle or ground station
-        ZIGZAG    =    24,  // ZIGZAG mode is able to fly in a zigzag manner with predefined point A and point B
+       ZIGZAG    =    24,  // ZIGZAG mode is able to fly in a zigzag manner with predefined point A and point B
         SYSTEMID  =    25,  // System ID mode produces automated system identification signals in the controllers
         AUTOROTATE =   26,  // Autonomous autorotation
         AUTO_RTL =     27,  // Auto RTL, this is not a true mode, AUTO will report as this mode if entered to perform a DO_LAND_START Landing sequence
         TURTLE =       28,  // Flip over after crash
+        TRIANGLE =     29,  // automatic triangular waypoint flight
 
         // Mode number 30 reserved for "offboard" for external/lua control.
 
@@ -326,6 +327,7 @@ public:
             CIRCLE =           8,   // use AC_Circle's provided yaw (used during Loiter-Turns commands)
             PILOT_RATE =       9,   // target rate from pilot stick
             WEATHERVANE =     10,   // yaw into wind
+
         };
 
         // mode(): current method of determining desired yaw:
@@ -932,6 +934,82 @@ private:
     // Circle
     bool speed_changing = false;     // true when the roll stick is being held to facilitate stopping at 0 rate
 };
+
+
+
+
+/*
+ * Custom Triangle flight mode.
+ *
+ * Header declarations only: every non-inline method below must have a
+ * matching definition in mode_triangle.cpp before the firmware can link.
+ * The class declaration does not, by itself, register mode 29 with MAVLink.
+ */
+class ModeTriangle : public Mode
+{
+public:
+    ModeTriangle(void);
+
+    using Mode::Mode;
+
+    Number mode_number() const override { return Number::TRIANGLE; }
+
+    bool init(bool ignore_checks) override;
+    void exit() override;
+    void run() override;
+
+    // Triangle-mode sequence helpers. Implement these in mode_triangle.cpp.
+    // The intended path is A -> B -> C -> A.
+    void init_auto();
+    void run_auto();
+    void suspend_auto();
+    void save_triangle_point(uint8_t point_index);
+    bool reached_destination();
+    void return_to_manual_control(bool maintain_target);
+
+    bool requires_position() const override { return true; }
+    bool has_manual_throttle() const override { return false; }
+
+    // Keep false unless the implementation explicitly supports safe arming
+    // from this mode. This matches the existing conservative declaration.
+    bool allows_arming(AP_Arming::Method method) const override { return false; }
+    bool is_autopilot() const override { return true; }
+
+    static const struct AP_Param::GroupInfo var_info[];
+
+protected:
+    const char *name() const override { return "Triangle"; }
+    const char *name4() const override { return "TRI"; }
+
+    // Ground-station navigation reporting; implement in mode_triangle.cpp.
+    float wp_distance_m() const override;
+    float wp_bearing_deg() const override;
+    float crosstrack_error_m() const override;
+
+private:
+    AP_Float _side_length_m;
+
+    // Three local-NED waypoint targets, in metres, matching ArduCopter's
+    // position/navigation types used elsewhere in this header.
+    Vector3p triangle_points[3] {};
+
+    // Index of the waypoint currently being targeted: 0, 1 or 2.
+    uint8_t current_point = 0;
+
+    enum class TriangleState : uint8_t {
+        STORING_POINTS,  // collect/initialize A, B and C
+        AUTO,             // fly A -> B -> C -> A
+        MANUAL_REGAIN     // pilot has regained manual control
+    };
+    TriangleState stage = TriangleState::STORING_POINTS;
+
+    bool is_auto = false;
+    bool points_initialized = false;
+    bool is_suspended = false;
+};
+
+
+
 
 
 class ModeDrift : public Mode {

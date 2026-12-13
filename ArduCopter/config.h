@@ -164,6 +164,10 @@
 # define MODE_CIRCLE_ENABLED 1
 #endif
 
+#ifndef MODE_TRIANGLE_ENABLED
+# define MODE_TRIANGLE_ENABLED 1
+#endif
+
 //////////////////////////////////////////////////////////////////////////////
 // Drift - fly vehicle in altitude-held, coordinated-turn mode
 #ifndef MODE_DRIFT_ENABLED

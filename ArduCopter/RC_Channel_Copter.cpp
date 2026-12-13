@@ -100,6 +100,7 @@ void RC_Channel_Copter::init_aux_function(const AUX_FUNC ch_option, const AuxSwi
     case AUX_FUNC::SMART_RTL:
     case AUX_FUNC::STABILIZE:
     case AUX_FUNC::THROW:
+    case AUX_FUNC::TRIANGLE:
     case AUX_FUNC::USER_FUNC1:
     case AUX_FUNC::USER_FUNC2:
     case AUX_FUNC::USER_FUNC3:
@@ -552,6 +553,12 @@ bool RC_Channel_Copter::do_aux_function(const AuxFuncTrigger &trigger)
 #if MODE_CIRCLE_ENABLED
         case AUX_FUNC::CIRCLE:
             do_aux_function_change_mode(Mode::Number::CIRCLE, ch_flag);
+            break;
+#endif
+
+#if MODE_TRIANGLE_ENABLED
+        case AUX_FUNC::TRIANGLE:
+            do_aux_function_change_mode(Mode::Number::TRIANGLE, ch_flag);
             break;
 #endif
 

@@ -55,6 +55,10 @@ Mode *Copter::mode_from_mode_num(const Mode::Number mode)
         case Mode::Number::CIRCLE:
             return &mode_circle;
 #endif
+#if MODE_TRIANGLE_ENABLED
+        case Mode::Number::TRIANGLE:
+            return &mode_triangle;
+#endif
 
 #if MODE_LOITER_ENABLED
         case Mode::Number::LOITER:
@@ -194,6 +198,7 @@ bool Copter::gcs_mode_enabled(const Mode::Number mode_num)
         (uint8_t)Mode::Number::GUIDED,
         (uint8_t)Mode::Number::LOITER,
         (uint8_t)Mode::Number::CIRCLE,
+        (uint8_t)Mode::Number::TRIANGLE,
         (uint8_t)Mode::Number::DRIFT,
         (uint8_t)Mode::Number::SPORT,
         (uint8_t)Mode::Number::FLIP,
@@ -232,6 +237,9 @@ uint32_t Copter::get_available_mode_enabled_mask() const
 #endif
 #if MODE_CIRCLE_ENABLED
         &copter.mode_circle,
+#endif
+#if MODE_TRIANGLE_ENABLED
+        &copter.mode_triangle,
 #endif
 #if MODE_LOITER_ENABLED
         &copter.mode_loiter,

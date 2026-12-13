@@ -208,6 +208,7 @@ public:
     friend class ModeAvoidADSB;
     friend class ModeBrake;
     friend class ModeCircle;
+    friend class ModeTriangle;
     friend class ModeDrift;
     friend class ModeFlip;
     friend class ModeFlowHold;
@@ -1059,6 +1060,9 @@ private:
 #endif
 #if MODE_CIRCLE_ENABLED
     ModeCircle mode_circle;
+#endif
+#if MODE_TRIANGLE_ENABLED
+    ModeTriangle mode_triangle;
 #endif
 #if MODE_DRIFT_ENABLED
     ModeDrift mode_drift;
